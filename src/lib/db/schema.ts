@@ -6,6 +6,11 @@ export const REQUIRED_TABLES = [
   "health_snapshots",
   "plan_runs",
   "audit_events",
+  "project_snapshots",
+  "project_documents",
+  "project_findings",
+  "project_activity",
+  "monitoring_settings",
 ] as const;
 
 export function missingRequiredTables(present: readonly string[]): string[] {

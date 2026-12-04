@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sentinel</string>
+    <string name="tagline">See Everything. Build Anything.</string>
+    <string name="launch_explainer">Sentinel opens your live command center. Repository health, plans, and progress come from your Sentinel account, not from data stored on this device.</string>
+    <string name="open_sentinel">Open Sentinel</string>
+    <string name="offline_title">No internet connection</string>
+    <string name="offline_message">Sentinel needs a connection to read live repository data. Reconnect and try again.</string>
+    <string name="no_browser_title">No browser available</string>
+    <string name="no_browser_message">Install a browser that supports Custom Tabs, such as Chrome, to open Sentinel.</string>
+    <string name="retry">Retry</string>
+    <string name="network_settings">Network settings</string>
+    <string name="close">Close</string>
+</resources>

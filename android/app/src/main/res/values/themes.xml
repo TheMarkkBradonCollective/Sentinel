@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Sentinel" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/sentinel_background</item>
+        <item name="android:statusBarColor">@color/sentinel_background</item>
+        <item name="android:navigationBarColor">@color/sentinel_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorAccent">@color/sentinel_accent</item>
+        <item name="android:textColorPrimary">@color/sentinel_text</item>
+        <item name="android:textColorSecondary">@color/sentinel_muted</item>
+    </style>
+</resources>
