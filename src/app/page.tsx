@@ -34,7 +34,15 @@ export default function Home() {
     } catch (err) { setError(err instanceof Error ? err.message : "Something went wrong."); }
     finally { setLoading(false); setRefreshing(false); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    if (code === "github_not_configured") {
+      setError("GitHub sign-in is not configured on this deployment. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET as Worker secrets, then redeploy.");
+    } else if (code) {
+      setError(`GitHub connection failed (${code}).`);
+    }
+    void load();
+  }, []);
   const repos = data.repositories ?? [];
   const filtered = useMemo(() => (data.repositories ?? []).filter((repo) => `${repo.name} ${repo.full_name} ${repo.description || ""} ${repo.language || ""}`.toLowerCase().includes(query.toLowerCase())), [data.repositories, query]);
   const privateCount = repos.filter((repo) => repo.private).length;

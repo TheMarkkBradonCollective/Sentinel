@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
-  const clientId = process.env.GITHUB_CLIENT_ID;
-  if (!clientId) return NextResponse.redirect(new URL("/?error=github_not_configured", request.url));
+  const clientId = process.env.GITHUB_CLIENT_ID?.trim();
+  // A deployed placeholder is worse than no value: GitHub would reject the
+  // request with an opaque error. Treat known placeholders as not configured.
+  const placeholders = /^(unconfigured|placeholder|changeme|your_client_id|todo)$/i;
+  if (!clientId || placeholders.test(clientId)) {
+    return NextResponse.redirect(new URL("/?error=github_not_configured", request.url));
+  }
   const state = crypto.randomUUID();
   const url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", clientId);
