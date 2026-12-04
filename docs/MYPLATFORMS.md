@@ -139,4 +139,4 @@ Outdated dependency checks read only the first five production dependencies from
 
 ## Android
 
-`android/` contains a Trusted Web Activity project and `.github/workflows/android.yml` builds an APK in CI. See `docs/ANDROID.md`. The APK was not built here (no JDK or Android SDK in the environment), and the release fingerprint in `public/.well-known/assetlinks.json` must be replaced after signing.
+`android/` contains a Trusted Web Activity project and `.github/workflows/android.yml` builds an APK in CI. See `docs/ANDROID.md`. CI has built and uploaded an installable **debug** APK (run 47435225137); no release APK exists yet, and the release fingerprint in `public/.well-known/assetlinks.json` must be replaced after signing.

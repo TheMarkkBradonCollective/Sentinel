@@ -7,11 +7,14 @@ MyPlatforms repositories, plans, progress, and findings. If the web app cannot
 load, the Android app shows an offline/no-browser message instead of pretending
 to have data.
 
-> **Build status in this workspace:** the environment used to author these files
-> has no JDK and no Android SDK, so no APK was built, signed, or installed here.
-> The Gradle project and CI workflow are complete, but the first real build
-> happens in GitHub Actions or on a machine with the Android toolchain. Do not
-> treat the checked-in files as proof that an APK exists.
+> **Build status:** the authoring environment has no JDK or Android SDK, so the
+> APK was not compiled locally. The GitHub Actions workflow **has built and
+> uploaded an installable debug APK** (run
+> [47435225137](https://github.com/TheMarkkBradonCollective/Sentinel/actions/runs/47435225137),
+> all steps green). The artifact is on that run's page under
+> `sentinel-android-debug`. It is debug-signed, so it installs on a device but is
+> not a Play-ready release, and the full-screen TWA still needs the release
+> certificate fingerprint in `assetlinks.json`.
 
 ## Layout
 

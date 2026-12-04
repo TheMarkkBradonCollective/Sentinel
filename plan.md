@@ -31,7 +31,7 @@ Build a secure, mobile-first development command center that monitors GitHub rep
 - [x] Persist project snapshots, documents, findings, activity and plan-document changes to Neon; mark disappeared findings resolved.
 - [x] Detect changed plan documents by SHA and record a plan-change activity event.
 - [x] PWA service worker, offline shell, install metadata and app shortcuts.
-- [x] Android Trusted Web Activity project and APK build workflow (not built in this environment - no JDK/SDK).
+- [x] Android Trusted Web Activity project and APK build workflow; CI builds and uploads an installable debug APK (run 47435225137, all steps green).
 - [ ] Cloudflare Queues and a scheduled Worker so monitoring runs while the app is closed, with notification delivery.
 - [ ] Replace broad OAuth scope with a least-privilege GitHub App installation, including security_events for Dependabot.
 - [ ] Confirm CI results and validate a real deployment with live credentials.

@@ -52,7 +52,7 @@
 ## Phase 6 — Alerts, PWA, and release hardening
 - [ ] Add configurable email/push/in-app notifications (preferences are stored; delivery is not implemented).
 - [x] Add installable PWA behavior, offline shell, app shortcuts and responsive mobile layouts.
-- [x] Add an Android Trusted Web Activity project and APK release workflow (unbuilt here: no JDK/SDK).
+- [x] Add an Android Trusted Web Activity project and APK workflow; CI builds and uploads an installable debug APK (release signing still needs secrets).
 - [ ] Add audit log, retention controls, and account/repository disconnect flows.
 - [ ] Add backups, observability, rate limits, and abuse protection.
 - [ ] Complete security review and production deployment checklist.
