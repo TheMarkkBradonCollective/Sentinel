@@ -67,15 +67,15 @@ jobs:
 
       - name: Generate Gradle wrapper
         # The wrapper JAR is generated here instead of being committed as a binary.
+        # Pin Gradle 8.9 explicitly: the runner's preinstalled Gradle 9 is newer
+        # than the Android Gradle Plugin in this project supports.
         run: |
           set -euo pipefail
-          if ! command -v gradle > /dev/null 2>&1; then
-            curl -sSLo /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
-            unzip -q /tmp/gradle.zip -d /tmp/gradle-dist
-            export PATH="/tmp/gradle-dist/gradle-8.9/bin:${PATH}"
-          fi
-          gradle wrapper --gradle-version 8.9 --distribution-type bin
+          curl -sSLo /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp/gradle-dist
+          /tmp/gradle-dist/gradle-8.9/bin/gradle wrapper --gradle-version 8.9 --distribution-type bin
           chmod +x gradlew
+          ./gradlew --version
 
       - name: Build APK
         env:

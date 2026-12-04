@@ -4,6 +4,8 @@
 // It deliberately contains no mock project data and no JavaScript bridge that
 // pretends to authenticate: sign-in, repository access, and MyPlatforms data all
 // come from the same Sentinel origin the website uses.
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,7 +15,9 @@ val sentinelAppUrl = (System.getenv("SENTINEL_APP_URL") ?: "https://sentinel.the
     .trim()
     .trimEnd('/')
 
-val sentinelHost = runCatching { java.net.URI(sentinelAppUrl).host }.getOrNull()
+// `java` alone resolves to Gradle's JavaPluginExtension in a Kotlin build script,
+// so the URI class is imported explicitly above.
+val sentinelHost = runCatching { URI(sentinelAppUrl).host }.getOrNull()
     ?.takeIf { it.isNotBlank() }
     ?: "sentinel.themarkkbrandoncollective.workers.dev"
 val sentinelVersionCode = System.getenv("SENTINEL_VERSION_CODE")?.toIntOrNull() ?: 1
