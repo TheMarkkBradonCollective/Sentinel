@@ -29,6 +29,7 @@ import type {
   ReleaseInfo,
   WorkflowRunInfo,
 } from "@/lib/platforms/types";
+import { findArtworkPath } from "@/lib/platforms/shelf";
 import type { SentinelSession } from "@/lib/session";
 
 export type CollectOptions = { deep?: boolean; fresh?: boolean };
@@ -339,6 +340,15 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
     readDocument(session, repo, item.path, item.rule.kind, item.entry?.sha ?? null, item.entry?.size ?? null, item.rule.planning),
   );
 
+  const artworkCandidate = findArtworkPath(treePaths);
+  const artwork = artworkCandidate
+    ? {
+        path: artworkCandidate.path,
+        kind: artworkCandidate.kind,
+        url: `/api/projects/${encodeURIComponent(owner)}/${encodeURIComponent(repo.name)}/artwork?path=${encodeURIComponent(artworkCandidate.path)}`,
+      }
+    : null;
+
   const documents: ProjectDocument[] = documentEntries.map((item) => {
     const read = reads.find((entry) => entry.document.path === item.path);
     if (read) return read.document;
@@ -423,6 +433,7 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
     private: repo.private,
     archived: repo.archived,
     language: repo.language,
+    artwork,
     openIssues: repo.open_issues_count,
     pushedAt: repo.pushed_at,
     updatedAt: repo.updated_at,

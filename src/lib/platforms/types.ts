@@ -14,6 +14,12 @@ export type ParsedDocument = {
   waitingMarkers: string[];
 };
 
+export type ProjectArtwork = {
+  path: string;
+  kind: "cover" | "mark";
+  url: string;
+};
+
 export type ProjectDocument = {
   path: string;
   kind: DocumentKind;
@@ -208,6 +214,7 @@ export type ProjectIntelligence = {
   private: boolean;
   archived: boolean;
   language: string | null;
+  artwork: ProjectArtwork | null;
   openIssues: number;
   pushedAt: string | null;
   updatedAt: string;
