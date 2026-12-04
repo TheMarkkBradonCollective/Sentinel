@@ -36,7 +36,7 @@ public/.well-known/assetlinks.json
 | Debug ID suffix | `.debug` |
 | Min SDK | 23 |
 | Target / compile SDK | 35 |
-| Default origin | `https://sentinel.markkbradon.workers.dev` |
+| Default origin | `https://sentinel.themarkkbrandoncollective.workers.dev` |
 
 The origin is a `BuildConfig` field, `SENTINEL_APP_URL`, not a hardcoded string in
 code. Override it at build time:
@@ -151,7 +151,7 @@ returns the JSON.
 - GitHub OAuth, the encrypted `sentinel_session` cookie, and every MyPlatforms
   query run on the Sentinel server exactly as they do on the web.
 - The Android app stores no repository data, tokens, or credentials.
-- Deep links to the app host (`https://sentinel.markkbradon.workers.dev/...`) open
+- Deep links to the app host (`https://sentinel.themarkkbrandoncollective.workers.dev/...`) open
   in the same activity.
 
 The manifest host is derived from `SENTINEL_APP_URL` into the

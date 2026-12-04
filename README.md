@@ -39,6 +39,8 @@ Sentinel reads `PLAN.md`, `plan.md`, `ROADMAP.md`, `PRODUCT_SPEC.md`, README, ch
 
 ## Project status
 
+Deployed origin: **https://sentinel.themarkkbrandoncollective.workers.dev** (the live Worker currently serves the previous build; publishing MyPlatforms needs Cloudflare credentials and `npm run cf:deploy`).
+
 MyPlatforms — the central multi-project dashboard — is implemented. It scans every repository visible to the signed-in GitHub account, reads each project's own planning documents, and derives evidence-based progress, findings, health and upcoming work from live GitHub data. There is no seeded or hardcoded project status.
 
 - Overview: `/platforms` · per-project dashboard: `/projects/[owner]/[repo]` · plan control: `/plan`

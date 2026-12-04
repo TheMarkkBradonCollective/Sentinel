@@ -9,13 +9,13 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val sentinelAppUrl = (System.getenv("SENTINEL_APP_URL") ?: "https://sentinel.markkbradon.workers.dev")
+val sentinelAppUrl = (System.getenv("SENTINEL_APP_URL") ?: "https://sentinel.themarkkbrandoncollective.workers.dev")
     .trim()
     .trimEnd('/')
 
 val sentinelHost = runCatching { java.net.URI(sentinelAppUrl).host }.getOrNull()
     ?.takeIf { it.isNotBlank() }
-    ?: "sentinel.markkbradon.workers.dev"
+    ?: "sentinel.themarkkbrandoncollective.workers.dev"
 val sentinelVersionCode = System.getenv("SENTINEL_VERSION_CODE")?.toIntOrNull() ?: 1
 val sentinelVersionName = System.getenv("SENTINEL_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
 val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }

@@ -12,7 +12,7 @@ on:
       app_url:
         description: "Deployed Sentinel origin the APK loads"
         required: false
-        default: "https://sentinel.markkbradon.workers.dev"
+        default: "https://sentinel.themarkkbrandoncollective.workers.dev"
 
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
 
       - name: Build APK
         env:
-          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.markkbradon.workers.dev' }}
+          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.themarkkbrandoncollective.workers.dev' }}
           SENTINEL_VERSION_CODE: ${{ github.run_number }}
           SENTINEL_VERSION_NAME: "1.0.${{ github.run_number }}"
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -97,7 +97,7 @@ jobs:
 
       - name: Summary
         env:
-          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.markkbradon.workers.dev' }}
+          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.themarkkbrandoncollective.workers.dev' }}
         run: |
           {
             echo "### Sentinel Android APK"

@@ -17,6 +17,8 @@ Nothing in MyPlatforms is a hand-written status. Every value is derived at scan 
 
 Both APIs require the encrypted Sentinel session cookie and return `private, no-store` responses.
 
+The deployed origin configured for the Android TWA is `https://sentinel.themarkkbrandoncollective.workers.dev`. Deploying this branch requires Cloudflare credentials and the four Worker secrets; the currently published Worker predates MyPlatforms.
+
 ## What is read from each repository
 
 Sentinel discovers documents from the real file tree instead of assuming one filename:
