@@ -21,7 +21,20 @@ Build a secure, mobile-first development command center that monitors GitHub rep
 - [x] Open a pull request for every plan run and leave it unmerged for human review.
 - [x] Include branch-specific implementation instructions, test requirements, and evidence updates in the agent handoff.
 - [x] Add CI workflow for typecheck, lint, and production build on main and Sentinel plan branches.
-- [ ] Confirm CI results and validate a real deployment.
+- [x] MyPlatforms overview: every connected repository, derived health summary, critical/high findings and upcoming plan work.
+- [x] Discover plan documents from the real file tree: PLAN.md, plan.md, ROADMAP.md, PRODUCT_SPEC.md, implementation checklists, README and changelog (root or docs/).
+- [x] Parse plan checkboxes, sections and blocker markers into project tasks.
+- [x] Evidence-based progress: planned, implemented, tested and deployed are computed separately from real GitHub data.
+- [x] Findings engine: failing CI, failed deployments, Dependabot advisories, outdated majors, missing docs/plan, unverified claims, open bugs, stale repositories.
+- [x] Derived health with explicit reasons and per-source monitoring limitations.
+- [x] Per-project dashboard with overview, progress, completed/current/upcoming work, findings, commits, pull requests, builds, deployments, dependencies, documentation, recorded history and monitoring configuration.
+- [x] Persist project snapshots, documents, findings, activity and plan-document changes to Neon; mark disappeared findings resolved.
+- [x] Detect changed plan documents by SHA and record a plan-change activity event.
+- [x] PWA service worker, offline shell, install metadata and app shortcuts.
+- [x] Android Trusted Web Activity project and APK build workflow (not built in this environment - no JDK/SDK).
+- [ ] Cloudflare Queues and a scheduled Worker so monitoring runs while the app is closed, with notification delivery.
+- [ ] Replace broad OAuth scope with a least-privilege GitHub App installation, including security_events for Dependabot.
+- [ ] Confirm CI results and validate a real deployment with live credentials.
 
 ## Product requirements
 
@@ -84,3 +97,13 @@ Sentinel appends a dated summary of plan changes here whenever a plan run is com
 - Added SQL migrations, the `@neondatabase/serverless` client, and Wrangler secret wiring for `DATABASE_URL`.
 - Repository, health, and plan-run screens now read and write Neon when the secret is set.
 - Migrations were not applied to a live database, and the Worker was not deployed.
+
+### 2026-12-04 — MyPlatforms
+- Added the MyPlatforms overview at `/platforms` and rebuilt the project page as a full evidence-based dashboard.
+- Plan documents are discovered from the file tree and parsed for tasks, sections and blockers.
+- Progress is separated into planned, implemented, tested and deployed, each with its stated basis.
+- Added a findings engine (CI, deployments, Dependabot, outdated majors, missing docs/plan, unverified claims, bugs, stale repos) and derived health.
+- Added `0002_platforms.sql` for snapshots, documents, findings, activity and monitoring settings, plus plan-change detection.
+- Added the PWA service worker, offline shell, install shortcuts and an Android TWA project with an APK workflow.
+- Verified: `npm test` (20 tests), `npm run typecheck`, `npm run lint`, `npm run build`.
+- Not verified: live GitHub scan, Neon writes, Worker deployment or an APK build, because no credentials, database, JDK or Android SDK were available.

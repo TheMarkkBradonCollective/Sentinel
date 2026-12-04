@@ -1,10 +1,25 @@
 {
+  "id": "/",
   "name": "Sentinel — Development Command Center",
   "short_name": "Sentinel",
-  "description": "See Everything. Build Anything.",
+  "description": "See Everything. Build Anything. Monitor every project's real plan progress, health, builds and deployments.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#090d16",
   "theme_color": "#090d16",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["developer", "productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "MyPlatforms", "short_name": "MyPlatforms", "url": "/platforms", "description": "Every connected project and its health" },
+    { "name": "Planner", "short_name": "Planner", "url": "/plan", "description": "Edit and run a project plan" }
+  ]
 }

@@ -5,5 +5,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
+  // Preview/dev hosts are supplied per environment instead of being committed.
+  allowedDevOrigins: process.env.SENTINEL_DEV_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean),
 };
 export default nextConfig;

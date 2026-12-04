@@ -72,8 +72,8 @@ test("repository upsert keeps user text in parameters", () => {
 test("checked-in migrations create the required tables and contain no credentials", () => {
   const directory = resolve(process.cwd(), "db/migrations");
   const files = readdirSync(directory).filter((name) => name.endsWith(".sql"));
-  assert.deepEqual(files, ["0001_init.sql"]);
-  const sql = readFileSync(resolve(directory, files[0]), "utf8");
+  assert.deepEqual(files, ["0001_init.sql", "0002_platforms.sql"]);
+  const sql = files.map((file) => readFileSync(resolve(directory, file), "utf8")).join("\n");
   assert.equal(/postgres(?:ql)?:\/\//i.test(sql), false);
   assert.equal(/password\s*=/i.test(sql), false);
   for (const table of REQUIRED_TABLES) {

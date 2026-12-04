@@ -1,0 +1,114 @@
+name: Sentinel Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "public/.well-known/assetlinks.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Deployed Sentinel origin the APK loads"
+        required: false
+        default: "https://sentinel.themarkkbrandoncollective.workers.dev"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Gradle wrapper
+        # The wrapper JAR is generated here instead of being committed as a binary.
+        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+
+      - name: Build APK
+        env:
+          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.themarkkbrandoncollective.workers.dev' }}
+          SENTINEL_VERSION_CODE: ${{ github.run_number }}
+          SENTINEL_VERSION_NAME: "1.0.${{ github.run_number }}"
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/sentinel-release.keystore
+            export ANDROID_KEYSTORE_PATH="$PWD/app/sentinel-release.keystore"
+            echo "Signing: release keystore provided by repository secrets."
+            ./gradlew --no-daemon --stacktrace assembleRelease
+            echo "APK_FILE=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+            echo "APK_PATH=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+            echo "APK_KIND=release" >> "$GITHUB_ENV"
+          else
+            echo "Signing: no keystore secret found; building an installable debug APK."
+            ./gradlew --no-daemon --stacktrace assembleDebug
+            echo "APK_FILE=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+            echo "APK_PATH=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+            echo "APK_KIND=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Record checksum
+        run: |
+          set -euo pipefail
+          sha256sum "$APK_FILE" | tee "$APK_FILE.sha256"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-android-${{ env.APK_KIND }}
+          path: |
+            ${{ env.APK_PATH }}
+            ${{ env.APK_PATH }}.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        env:
+          SENTINEL_APP_URL: ${{ inputs.app_url || 'https://sentinel.themarkkbrandoncollective.workers.dev' }}
+        run: |
+          {
+            echo "### Sentinel Android APK"
+            echo ""
+            echo "- Build type: \`$APK_KIND\`"
+            echo "- Origin: \`$SENTINEL_APP_URL\`"
+            echo "- Version: \`1.0.${{ github.run_number }} (${{ github.run_number }})\`"
+            echo "- Artifact: \`sentinel-android-$APK_KIND\`"
+            echo ""
+            if [ "$APK_KIND" != "release" ]; then
+              echo "This is a debug-signed APK. Add the four ANDROID_* signing secrets to produce a release APK."
+            fi
+            echo "Digital Asset Links must list this build's signing certificate at \`/.well-known/assetlinks.json\` before the APK opens as a full-screen Trusted Web Activity."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+app/release.keystore
+app/sentinel-release.keystore
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/

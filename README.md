@@ -14,6 +14,12 @@ Sentinel is a development command center for monitoring, understanding, and impr
 - Run scheduled health checks and send actionable alerts.
 - Keep GitHub access read-only by default. Any future write/fix capability must require explicit authorization.
 
+## MyPlatforms
+
+MyPlatforms is the primary multi-project command center. Each connected repository gets a detailed dashboard with project health, the four evidence-separated progress bars, completed/current/upcoming work taken from the repository's own plan, findings with recommendations, recent commits, pull requests, build and deployment history, dependency and security inventory, documentation inventory, recorded change history and monitoring configuration.
+
+Sentinel reads `PLAN.md`, `plan.md`, `ROADMAP.md`, `PRODUCT_SPEC.md`, README, changelog and implementation-checklist files wherever they actually exist (root or `docs/`). It never marks a task complete from a commit message or a checked box alone. See `docs/MYPLATFORMS.md` for the complete evidence, health and finding rules.
+
 ## Planned stack
 
 - Next.js + TypeScript for the responsive web/PWA experience.
@@ -33,7 +39,43 @@ Sentinel is a development command center for monitoring, understanding, and impr
 
 ## Project status
 
-The repository is initialized. The detailed product specification and phased roadmap are in `docs/PRODUCT_SPEC.md` and `docs/ROADMAP.md`.
+Deployed origin: **https://sentinel.themarkkbrandoncollective.workers.dev** (the live Worker currently serves the previous build; publishing MyPlatforms needs Cloudflare credentials and `npm run cf:deploy`).
+
+MyPlatforms — the central multi-project dashboard — is implemented. It scans every repository visible to the signed-in GitHub account, reads each project's own planning documents, and derives evidence-based progress, findings, health and upcoming work from live GitHub data. There is no seeded or hardcoded project status.
+
+- Overview: `/platforms` · per-project dashboard: `/projects/[owner]/[repo]` · plan control: `/plan`
+- Intelligence API: `GET /api/platforms`, `GET /api/projects/[owner]/[repo]/intelligence`
+- Architecture, evidence model, finding rules and limitations: `docs/MYPLATFORMS.md`
+- Database schema: `db/migrations/0001_init.sql` and `db/migrations/0002_platforms.sql`
+- Android TWA project and APK workflow: `android/` and `docs/ANDROID.md`
+
+The detailed product specification and phased roadmap are in `docs/PRODUCT_SPEC.md` and `docs/ROADMAP.md`.
+
+### What still requires credentials or an operator
+
+- GitHub OAuth credentials (`.env.local` / Worker secrets) for a live repository scan.
+- A Neon database with migrations applied, for snapshot and history persistence.
+- Cloudflare account credentials for `npm run cf:deploy`.
+- A least-privilege GitHub App to replace the broad OAuth `repo` scope.
+- Cloudflare Queues + scheduled Worker for monitoring while the app is closed. Scans currently run when a dashboard is opened, cached for 90 seconds.
+- Android signing secrets and the release certificate fingerprint for a trusted APK.
+
+## MyPlatforms evidence model
+
+A plan checkbox is treated as a claim, not as completion:
+
+| Bar | Evidence |
+| --- | --- |
+| Planned | Checked plan items across `plan.md`/`ROADMAP.md` |
+| Implemented | Checked items whose words also appear in commit messages or repository file paths |
+| Tested | Implemented items only when CI passed and test files exist |
+| Deployed | A successful deployment or release plus a passing CI run |
+
+Feature rows show **completed with evidence**, **claimed but unverified**, **in progress** (code exists, plan unchecked) or **not started**. Health (`healthy`, `needs_attention`, `failing`, `in_development`, `waiting_on_action`, `unknown`) is derived from findings such as a failing default-branch workflow, a failed deployment, Dependabot advisories, checked-but-unimplemented plan items, missing plans or documentation, and open bug issues. Every finding includes severity, evidence, recommendation and detection time. Unreadable monitoring sources are reported as limitations instead of being hidden.
+
+## Install Sentinel as an app
+
+Sentinel is an installable PWA. In Chrome or Edge, open the deployed site and choose **Install app** from the address bar or menu. On Android Chrome use **Add to Home screen**; on iOS Safari use Share → **Add to Home Screen**. The manifest, app icon and offline shell are served from `/manifest.webmanifest` and `/sw.js`. Authenticated pages and all `/api/` responses are never cached by the service worker, so project data cannot leak between accounts on a shared device.
 
 ## Development
 
