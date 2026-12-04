@@ -210,3 +210,9 @@
 .pulse-error{display:flex;align-items:center;gap:7px;color:#ff9b9b;font-size:12px;padding:8px 0}
 @media(max-width:900px){.pulse-stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.pulse-stats{grid-template-columns:1fr 1fr}}
+
+/* Entering a project dashboard feels like lifting a box off the shelf. */
+@media(prefers-reduced-motion:no-preference){
+  .pf-page{animation:pf-enter .3s cubic-bezier(.2,.85,.25,1) both}
+  @keyframes pf-enter{from{opacity:0;transform:translateY(8px) scale(.996)}to{opacity:1;transform:none}}
+}

@@ -11,3 +11,5 @@ next-env.d.ts
 .DS_Store
 *.log
 tsconfig.tsbuildinfo
+# Local visual-check artifacts
+screenshots/
