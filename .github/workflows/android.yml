@@ -25,6 +25,9 @@ jobs:
   apk:
     name: Build APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     defaults:
       run:
         working-directory: android
@@ -38,20 +41,41 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        # The ubuntu runner image already ships the Android SDK. Using it directly
+        # avoids the sdkmanager version mismatch and interactive license prompt
+        # that android-actions/setup-android hits on newer runner images.
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1 || true)"
+          if [ -z "${SDKMANAGER}" ]; then
+            echo "No preinstalled sdkmanager found; downloading Android command-line tools."
+            curl -sSLo /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            mkdir -p "${ANDROID_HOME}/cmdline-tools"
+            unzip -q /tmp/cmdline-tools.zip -d "${ANDROID_HOME}/cmdline-tools"
+            mv "${ANDROID_HOME}/cmdline-tools/cmdline-tools" "${ANDROID_HOME}/cmdline-tools/latest" 2>/dev/null || true
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "${SDKMANAGER}" --licenses > /dev/null 2>&1 || true
+          yes | "${SDKMANAGER}" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null 2>&1 || true
+          test -d "${ANDROID_HOME}/platforms/android-35"
+          test -x "${ANDROID_HOME}/build-tools/35.0.0/aapt2"
+          echo "Android SDK ready: ${ANDROID_HOME}"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
 
       - name: Generate Gradle wrapper
         # The wrapper JAR is generated here instead of being committed as a binary.
-        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+        run: |
+          set -euo pipefail
+          if ! command -v gradle > /dev/null 2>&1; then
+            curl -sSLo /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+            unzip -q /tmp/gradle.zip -d /tmp/gradle-dist
+            export PATH="/tmp/gradle-dist/gradle-8.9/bin:${PATH}"
+          fi
+          gradle wrapper --gradle-version 8.9 --distribution-type bin
+          chmod +x gradlew
 
       - name: Build APK
         env:
