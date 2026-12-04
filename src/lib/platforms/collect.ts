@@ -30,9 +30,11 @@ import type {
   WorkflowRunInfo,
 } from "@/lib/platforms/types";
 import { findArtworkPath } from "@/lib/platforms/shelf";
+import { buildInfrastructureFindings, infrastructureFor, verificationNote } from "@/lib/integrations/project";
+import type { InfrastructureDiscovery } from "@/lib/integrations/types";
 import type { SentinelSession } from "@/lib/session";
 
-export type CollectOptions = { deep?: boolean; fresh?: boolean };
+export type CollectOptions = { deep?: boolean; fresh?: boolean; discovery?: InfrastructureDiscovery | null };
 
 type DocRule = { kind: DocumentKind; pattern: RegExp; planning: boolean };
 
@@ -274,7 +276,15 @@ async function dependencyReport(
 }
 
 export async function collectProject(session: SentinelSession, repo: GitHubRepo, options: CollectOptions = {}): Promise<ProjectIntelligence> {
-  const key = `${repo.full_name}:${options.deep ? "deep" : "light"}`;
+  const infrastructure = infrastructureFor(repo.full_name, options.discovery);
+  const infrastructureKey = [
+    infrastructure.verification,
+    ...infrastructure.neon.links.map((link) => `${link.resource.id}:${link.resource.state}`),
+    ...infrastructure.cloudflare.links.map((link) =>
+      `${link.resource.id}:${link.resource.provider === "cloudflare" ? link.resource.latestDeployment?.status ?? link.resource.state : link.resource.state}`,
+    ),
+  ].join("|");
+  const key = `${repo.full_name}:${options.deep ? "deep" : "light"}:${infrastructureKey}`;
   const cached = cache.get(key);
   if (!options.fresh && cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
 
@@ -419,8 +429,9 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
   };
 
   const evaluated = evaluateTasks(tasks, signals);
-  const findings = buildFindings(signals, evaluated, capturedAt);
+  const findings = [...buildFindings(signals, evaluated, capturedAt), ...buildInfrastructureFindings(infrastructure, capturedAt)];
   const { health, reasons } = computeHealth(signals, findings, evaluated);
+  const healthReasons = infrastructure.verification === "complete" ? reasons : [...reasons.slice(0, 3), verificationNote(infrastructure)];
   const latestCompleted = workflows.find((run) => run.status === "completed") ?? workflows[0] ?? null;
 
   const intelligence: ProjectIntelligence = {
@@ -434,11 +445,12 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
     archived: repo.archived,
     language: repo.language,
     artwork,
+    infrastructure,
     openIssues: repo.open_issues_count,
     pushedAt: repo.pushed_at,
     updatedAt: repo.updated_at,
     health,
-    healthReasons: reasons,
+    healthReasons,
     progress: buildProgress(signals, evaluated),
     features: buildFeatures(evaluated),
     readiness: buildReadiness(signals, evaluated, findings),
@@ -468,6 +480,8 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
         "Dependabot alerts",
         "plan documents",
         "package.json",
+        "Neon projects and databases",
+        "Cloudflare Workers, Pages, R2 and Durable Objects",
       ],
     },
     planSummary: {

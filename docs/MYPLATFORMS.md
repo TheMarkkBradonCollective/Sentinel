@@ -117,11 +117,15 @@ Plan-document SHAs are compared with the previous scan; a changed plan writes a 
 
 Scans run when MyPlatforms, a project dashboard, or the home summary panel is opened. Results are cached in memory for 90 seconds per worker isolate; `?fresh=1` forces a re-scan. The stored interval (5–1440 minutes) and notification preferences are ready for scheduled execution.
 
-**Not yet implemented:** Cloudflare Queues, a scheduled Worker, and email/push delivery. Until that worker ships, Sentinel does not run while no one opens the app, and no notification is sent. This is a real limitation, not a placeholder claim.
+Infrastructure discovery runs as part of those scans and also through the authenticated `POST /api/monitoring/run`, which `.github/workflows/monitor.yml` calls every 15 minutes. That route uses the central organization credential and refuses to run without `MONITORING_CRON_SECRET` and `SENTINEL_GITHUB_TOKEN`; it never falls back to a signed-in user. See [INTEGRATIONS.md](./INTEGRATIONS.md).
+
+**Not yet implemented:** Cloudflare Queues, a native Cloudflare Cron Trigger handler, and email/push delivery. Scheduled monitoring therefore depends on the GitHub Actions workflow, and no notification is sent. This is a real limitation, not a placeholder claim.
 
 ## GitHub permissions
 
-The current prototype uses GitHub OAuth with `repo` scope, because it also creates plan branches and pull requests. Monitoring itself is read-only. The least-privilege GitHub App installation (repository metadata, contents, pull requests, issues, Actions, security events for Dependabot) remains outstanding.
+The signed-in experience uses GitHub OAuth with `repo` scope, because it also creates plan branches and pull requests. Monitoring itself is read-only.
+
+Organization-wide discovery and scheduled runs use the separate central `SENTINEL_GITHUB_TOKEN` (fine-grained PAT or GitHub App installation token) described in [INTEGRATIONS.md](./INTEGRATIONS.md). Without it, scans fall back to the personal session and the Infrastructure page reports the GitHub connection as unconfigured.
 
 Dependabot alerts require the `security_events` permission. With the current OAuth scope they are frequently unavailable, and Sentinel reports that as a monitoring limitation rather than assuming there are no vulnerabilities.
 

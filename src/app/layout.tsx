@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./platforms.css";
 import "./shelf.css";
+import "./infrastructure.css";
 import RegisterServiceWorker from "@/components/RegisterServiceWorker";
 export const metadata: Metadata = {
   title: "Sentinel — See Everything. Build Anything.",

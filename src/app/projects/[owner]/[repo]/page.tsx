@@ -6,7 +6,9 @@ import {
   ShieldCheck, Workflow,
 } from "lucide-react";
 import { HealthBadge, MetricView, ProgressView, SeverityBadge, formatDate, formatDateTime, shortSha, timeAgo } from "@/components/platforms-ui";
+import InfrastructurePanel from "@/components/InfrastructurePanel";
 import { collectProject } from "@/lib/platforms/collect";
+import { discoverInfrastructure } from "@/lib/integrations/discover";
 import { readProjectHistory, saveProjectIntelligence } from "@/lib/platforms/store";
 import { getRepositories } from "@/lib/github";
 import { readSession } from "@/lib/session";
@@ -70,11 +72,12 @@ export default async function ProjectPage({ params, searchParams }: {
   let persistence = "Not saved";
   let history: Awaited<ReturnType<typeof readProjectHistory>> = [];
   try {
-    const repositories = await getRepositories(session);
+    const outcome = await discoverInfrastructure({ session, trigger: "dashboard", fresh: query.fresh === "1" });
+    const repositories = outcome.repositories.length > 0 ? outcome.repositories : await getRepositories(session);
     const match = repositories.find((item) => item.full_name.toLowerCase() === `${owner}/${repo}`.toLowerCase());
     if (!match) notFound();
     repoId = match.id;
-    project = await collectProject(session, match, { deep: true, fresh: query.fresh === "1" });
+    project = await collectProject(session, match, { deep: true, fresh: query.fresh === "1", discovery: outcome.discovery });
     const saved = await saveProjectIntelligence(session, project, repoId);
     persistence = saved.ok ? "Saved to Neon" : saved.reason === "not_configured" ? "Neon not configured" : "Snapshot not saved";
     if (saved.ok) history = await readProjectHistory(repoId, 20);
@@ -124,6 +127,8 @@ export default async function ProjectPage({ params, searchParams }: {
         <div><span>PLAN DOCS READ</span><b>{project.planSummary.documentsRead}</b></div>
         <div><span>SNAPSHOT</span><b>{persistence}</b></div>
       </section>
+
+      <InfrastructurePanel infrastructure={project.infrastructure} />
 
       <section className="pf-panel">
         <div className="pf-panel-head">

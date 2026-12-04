@@ -1,0 +1,53 @@
+name: Sentinel infrastructure monitoring
+
+# Calls the Sentinel monitoring endpoint with the central organization credential.
+# Requires the repository secret MONITORING_CRON_SECRET (same value as the Worker
+# secret of the same name) and the Worker secret SENTINEL_GITHUB_TOKEN.
+# The workflow does nothing until MONITORING_CRON_SECRET exists, and it fails
+# loudly if the endpoint reports that credentials are missing.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-monitoring
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.repository == 'TheMarkkBradonCollective/Sentinel' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip when monitoring is not configured
+        id: gate
+        env:
+          SECRET: ${{ secrets.MONITORING_CRON_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "MONITORING_CRON_SECRET is not set; skipping this run."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Trigger a monitoring pass
+        if: steps.gate.outputs.configured == 'true'
+        env:
+          SECRET: ${{ secrets.MONITORING_CRON_SECRET }}
+        run: |
+          status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            --max-time 120 --retry 2 --retry-delay 5 \
+            --request POST \
+            --header "Authorization: Bearer $SECRET" \
+            --header "Accept: application/json" \
+            https://sentinel.themarkkbrandoncollective.workers.dev/api/monitoring/run)
+          cat response.json
+          echo
+          if [ "$status" -ge 400 ]; then
+            echo "Monitoring endpoint returned HTTP $status"
+            exit 1
+          fi

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Activity, AlertTriangle, ArrowLeft, ArrowUpRight, Boxes, CheckCircle2, Clock3, Command, GitBranch, Github, RefreshCw, ShieldCheck } from "lucide-react";
+import { Activity, AlertTriangle, ArrowLeft, ArrowUpRight, Boxes, CheckCircle2, Cloud, Clock3, Command, GitBranch, Github, RefreshCw, ShieldCheck } from "lucide-react";
 import { HealthBadge, SeverityBadge, timeAgo } from "@/components/platforms-ui";
 import MonitoringSettings from "@/components/MonitoringSettings";
 import { collectAll, summarizePlatforms } from "@/lib/platforms/collect";
 import { saveProjects } from "@/lib/platforms/store";
 import { getRepositories } from "@/lib/github";
 import { readSession } from "@/lib/session";
+import { discoverInfrastructure } from "@/lib/integrations/discover";
 import type { ProjectIntelligence } from "@/lib/platforms/types";
 
 export const dynamic = "force-dynamic";
@@ -41,9 +42,12 @@ export default async function MyPlatformsPage({ searchParams }: { searchParams: 
   let projects: ProjectIntelligence[] = [];
   let error = "";
   let persistence: { ok: boolean; reason?: string; message?: string } = { ok: false };
+  let infrastructure: Awaited<ReturnType<typeof discoverInfrastructure>>["discovery"] | null = null;
   try {
-    const repositories = await getRepositories(session);
-    projects = await collectAll(session, repositories, { fresh });
+    const outcome = await discoverInfrastructure({ session, trigger: "dashboard", fresh });
+    infrastructure = outcome.discovery;
+    const repositories = outcome.repositories.length > 0 ? outcome.repositories : await getRepositories(session);
+    projects = await collectAll(session, repositories, { fresh, discovery: infrastructure });
     const saved = await saveProjects(
       session,
       projects
@@ -73,6 +77,7 @@ export default async function MyPlatformsPage({ searchParams }: { searchParams: 
         <Link href="/" className="pf-back"><ArrowLeft size={15} /> Command center</Link>
         <div className="pf-topbar-actions">
           <Link href="/plan" className="pf-ghost"><Command size={14} /> Planner</Link>
+          <Link href="/infrastructure" className="pf-ghost"><Cloud size={14} /> Infrastructure</Link>
           <a href={fresh ? "/platforms" : "/platforms?fresh=1"} className="pf-ghost"><RefreshCw size={14} /> {fresh ? "Cached scan" : "Scan all projects"}</a>
           <a href="https://github.com" target="_blank" rel="noreferrer" className="pf-ghost"><Github size={14} /> GitHub</a>
         </div>
@@ -190,6 +195,15 @@ export default async function MyPlatformsPage({ searchParams }: { searchParams: 
 
           <section className="pf-panel pf-monitoring">
             <div className="pf-panel-head"><h2><ShieldCheck size={17} /> Monitoring sources</h2><span>{persistence.ok ? "Snapshot saved to Neon" : persistence.reason === "not_configured" ? "Neon not configured" : "Snapshot not saved"}</span></div>
+            <div className="pf-health-line" style={{ marginBottom: 10 }}>
+              <Link href="/infrastructure" className="pf-ghost"><Cloud size={13} /> Infrastructure connections</Link>
+              <span className="pf-tag ok">
+                {infrastructure?.connections.filter((connection) => connection.verified).length ?? 0}/3 providers verified
+              </span>
+              {(infrastructure?.unmatched.length ?? 0) > 0 && (
+                <span className="pf-tag warn">{infrastructure?.unmatched.length} unmatched resources for review</span>
+              )}
+            </div>
             <div className="pf-source-grid">
               {["Repository metadata and default branch", "Commit history", "Open pull requests and issues", "GitHub Actions workflow runs", "Deployments and releases", "Dependabot alerts", "PLAN.md / plan.md / ROADMAP.md / PRODUCT_SPEC.md", "README and changelog files"].map((source) => (
                 <span key={source}><CheckCircle2 size={12} /> {source}</span>

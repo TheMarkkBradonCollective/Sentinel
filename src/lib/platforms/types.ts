@@ -72,6 +72,7 @@ export type FindingCategory =
   | "repository"
   | "issues"
   | "configuration"
+  | "infrastructure"
   | "security";
 
 export type Finding = {
@@ -215,6 +216,8 @@ export type ProjectIntelligence = {
   archived: boolean;
   language: string | null;
   artwork: ProjectArtwork | null;
+  /** Verified first-party infrastructure status for this project. */
+  infrastructure: import("@/lib/integrations/types").ProjectInfrastructure;
   openIssues: number;
   pushedAt: string | null;
   updatedAt: string;
