@@ -3,6 +3,7 @@ import { collectAll, summarizePlatforms } from "@/lib/platforms/collect";
 import { saveProjects } from "@/lib/platforms/store";
 import { readSession } from "@/lib/session";
 import { getRepositories } from "@/lib/github";
+import { discoverInfrastructure } from "@/lib/integrations/discover";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,9 @@ export async function GET(request: NextRequest) {
   if (!session) return NextResponse.json({ error: "Connect GitHub first." }, { status: 401 });
   const fresh = request.nextUrl.searchParams.get("fresh") === "1";
   try {
-    const repositories = await getRepositories(session);
-    const projects = await collectAll(session, repositories, { fresh });
+    const outcome = await discoverInfrastructure({ session, trigger: "dashboard", fresh });
+    const repositories = outcome.repositories.length > 0 ? outcome.repositories : await getRepositories(session);
+    const projects = await collectAll(session, repositories, { fresh, discovery: outcome.discovery });
     const persistence = await saveProjects(
       session,
       projects.map((project) => {
@@ -28,6 +30,12 @@ export async function GET(request: NextRequest) {
         persistence: persistence.ok
           ? { ok: true }
           : { ok: false, reason: persistence.reason, message: persistence.message },
+        infrastructure: {
+          connections: outcome.discovery.connections,
+          unmatched: outcome.discovery.unmatched,
+          warnings: outcome.discovery.warnings,
+          persistence: outcome.persistence,
+        },
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );

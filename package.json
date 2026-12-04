@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/db/*.test.ts src/lib/platforms/*.test.ts",
+    "test": "node --import tsx --test src/lib/db/*.test.ts src/lib/platforms/*.test.ts src/lib/integrations/*.test.ts",
     "db:neon:apply": "tsx scripts/neon/apply-migrations.ts",
     "db:neon:check": "tsx scripts/neon/check-connection.ts",
     "cf:build": "opennextjs-cloudflare build",

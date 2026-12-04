@@ -9,9 +9,13 @@ import {
 import SoftwareShelf from "@/components/SoftwareShelf";
 import { HealthBadge, SeverityBadge, timeAgo } from "@/components/platforms-ui";
 import { attentionFindings, clampIndex, plannedPercent, recentActivity, spreadUpcoming } from "@/lib/platforms/shelf";
+import type { ProviderId } from "@/lib/integrations/types";
 import type { PlatformPayload, ProjectHealth, ProjectIntelligence } from "@/lib/platforms/types";
 
-type ShelfPayload = PlatformPayload & { error?: string };
+type ShelfPayload = PlatformPayload & {
+  error?: string;
+  infrastructure?: { connections?: Array<{ provider: ProviderId; state: string; verified: boolean }>; unmatched?: unknown[] };
+};
 
 const HEALTH_ORDER: Record<ProjectHealth, number> = {
   failing: 0,
@@ -25,6 +29,7 @@ const HEALTH_ORDER: Record<ProjectHealth, number> = {
 const NAV = [
   { label: "MyPlatforms", icon: Layers, href: "/" },
   { label: "All projects", icon: Boxes, href: "/platforms" },
+  { label: "Infrastructure", icon: Database, href: "/infrastructure" },
   { label: "Planner", icon: Command, href: "/plan" },
   { label: "Activity", icon: Activity, href: "#activity" },
   { label: "Findings", icon: ShieldCheck, href: "#attention" },
@@ -376,6 +381,9 @@ export default function Home() {
                 <b>{payload?.persistence?.ok ? "Snapshot saved to Neon" : payload?.persistence?.reason === "not_configured" ? "Neon not configured" : "Snapshot not saved"}</b>
                 <span>·</span><span>{summary?.planDocumentsRead ?? 0} plan documents read</span>
                 <span>·</span><span>{summary?.limitations ?? 0} monitoring limitations</span>
+                <a href="/infrastructure">
+                  {payload?.infrastructure?.connections?.filter((connection) => connection.verified).length ?? 0}/3 infrastructure sources verified
+                </a>
                 <a href="/platforms">Monitoring settings</a>
               </div>
             </>

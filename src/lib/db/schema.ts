@@ -11,6 +11,11 @@ export const REQUIRED_TABLES = [
   "project_findings",
   "project_activity",
   "monitoring_settings",
+  "infrastructure_connections",
+  "infrastructure_resources",
+  "project_infrastructure_links",
+  "infrastructure_observations",
+  "monitoring_runs",
 ] as const;
 
 export function missingRequiredTables(present: readonly string[]): string[] {

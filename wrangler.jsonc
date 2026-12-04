@@ -12,6 +12,11 @@
     "traces": { "enabled": true, "head_sampling_rate": 1 }
   },
   // Secret values are never stored in this file. Set them with `wrangler secret put`.
+  // First-party integration secrets are optional at deploy time so the Worker can
+  // report them as unconfigured instead of failing to publish:
+  //   SENTINEL_GITHUB_TOKEN, SENTINEL_GITHUB_ORG, NEON_API_KEY,
+  //   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, MONITORING_CRON_SECRET
+  // See docs/INTEGRATIONS.md for the exact permissions each one needs.
   // DATABASE_URL is the pooled Neon connection string (hostname contains -pooler).
   // Apply SQL with the direct URL from a developer machine. Do not upload NEON_DATABASE_URL_UNPOOLED.
   "secrets": {
