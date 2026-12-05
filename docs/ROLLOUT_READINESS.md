@@ -35,13 +35,15 @@ The scheduled GitHub monitoring workflow is gated on `MONITORING_CRON_SECRET`; w
 
 ## Application metrics rollout
 
-GitHub code search on the organization default branches returned no indexed matches for either `sentinel.json` or `/api/sentinel/metrics`.
+Before this PR, GitHub code search on the organization default branches returned no indexed matches for either `sentinel.json` or `/api/sentinel/metrics`. This PR adds the first self-declaration and a reference implementation for Sentinel itself:
 
-Therefore no application is currently confirmed as having both:
-1. a repository declaration linking its real website, Neon project and Cloudflare resources; and
-2. an authenticated metrics endpoint reading aggregate counts from that application's own user database.
+- `sentinel.json` declares Sentinel's verified Worker name, Neon project and production website.
+- `/api/sentinel/metrics` reports aggregate connected GitHub-account counts from Sentinel's own `github_accounts` table.
+- The endpoint requires the `SENTINEL_METRICS_TOKEN` bearer secret and returns unavailable/error states rather than fabricated counts.
+- DAU/WAU/MAU use the account `last_seen_at` timestamp; the response explains that this is the last account synchronization time, not a page-view or concurrent-session count.
+- Guest counts and active sessions are omitted because Sentinel does not store those concepts.
 
-Do not populate user counts from Cloudflare visitors, traffic, or estimates. Each app needs a schema-aware server endpoint and its own secret before Sentinel can report actual user metrics.
+The remaining applications still need their own schema-aware endpoint and unique token. Do not populate user counts from Cloudflare visitors, traffic, or estimates.
 
 ## Neon migration verification
 
@@ -78,4 +80,4 @@ This validates the migration SQL against an isolated branch. It does not constit
 
 ## Safety and accuracy
 
-No production database migrations, Worker secret changes, app deployments, or application user-table queries were performed during this audit. Missing metrics remain unavailable rather than being represented as zero or inferred values.
+No production database migrations, Worker secret changes, or app deployments were performed during this audit. The metrics route was added to the PR but is not live until merged/deployed and `SENTINEL_METRICS_TOKEN` is configured. Missing metrics remain unavailable rather than being represented as zero or inferred values.
