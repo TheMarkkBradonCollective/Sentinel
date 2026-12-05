@@ -293,10 +293,11 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
   const limitations: ProjectSignals["limitations"] = [];
   const capturedAt = new Date().toISOString();
 
-  const [treeResult, commitsResult, pullsResult, issuesResult, runsResult, deploymentsResult, releasesResult, alertsResult] = await Promise.all([
+  const [treeResult, commitsResult, pullsResult, mergedPullsResult, issuesResult, runsResult, deploymentsResult, releasesResult, alertsResult] = await Promise.all([
     githubTry<GitHubTree>(session, `${base}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`),
     githubTry<GitHubCommit[]>(session, `${base}/commits?per_page=20`),
     githubTry<GitHubPull[]>(session, `${base}/pulls?state=open&per_page=30`),
+    githubTry<GitHubPull[]>(session, `${base}/pulls?state=closed&per_page=30`),
     githubTry<GitHubIssue[]>(session, `${base}/issues?state=open&per_page=30`),
     githubTry<{ workflow_runs: GitHubWorkflowRun[] }>(session, `${base}/actions/runs?per_page=15`),
     githubTry<GitHubDeployment[]>(session, `${base}/deployments?per_page=4`),
@@ -326,6 +327,7 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
   const treePaths = (tree?.tree ?? []).filter((entry) => entry.type === "blob").map((entry) => entry.path);
   const commits = (asArray(commitsResult) ?? []).map(toCommit).filter((commit) => commit.at);
   const pulls = (asArray(pullsResult) ?? []).map(toPull);
+  const mergedPullRequests = (asArray(mergedPullsResult) ?? []).filter((pull) => pull.merged_at != null).length;
   const issues = (asArray(issuesResult) ?? []).filter((issue) => !issue.pull_request).map(toIssue);
   const workflows = (asArray(runsResult)?.workflow_runs ?? []).map(toRun);
   const releases = (asArray(releasesResult) ?? []).map(toRelease);
@@ -492,6 +494,7 @@ export async function collectProject(session: SentinelSession, repo: GitHubRepo,
       tasksClaimed: evaluated.filter((entry) => entry.task.checked && !entry.implemented).length,
       openPullRequests: pulls.length,
       planPullRequests: pulls.filter((pull) => pull.planRun).length,
+      mergedPullRequests,
     },
     attention: buildAttention(signals, evaluated),
     bugs: issues.filter((issue) => issue.labels.some((label) => /^(bug|defect|regression|type: ?bug)$/i.test(label))),

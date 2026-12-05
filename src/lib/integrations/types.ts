@@ -79,7 +79,7 @@ export type CloudflareResource = {
 export type InfrastructureResource = NeonResource | CloudflareResource;
 
 export type LinkConfidence = "confirmed" | "suggested";
-export type LinkMethod = "metadata_file" | "config_file" | "naming";
+export type LinkMethod = "metadata_file" | "config_file" | "manual" | "naming";
 
 export type ResourceLink = {
   resource: InfrastructureResource;

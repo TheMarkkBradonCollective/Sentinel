@@ -7,6 +7,7 @@ import { connectNeon } from "@/lib/integrations/neon";
 import { connectCloudflare } from "@/lib/integrations/cloudflare";
 import { declaredFromSources, matchResources } from "@/lib/integrations/metadata";
 import { saveInfrastructureDiscovery } from "@/lib/integrations/store";
+import { listManualMappings } from "@/lib/application/store";
 import type {
   InfrastructureDiscovery,
   InfrastructureResource,
@@ -160,11 +161,41 @@ export async function discoverInfrastructure(options: DiscoveryOptions = {}): Pr
     knownRepositoryNames: repositories.map((repo) => repo.full_name),
   });
 
+  // Operator-confirmed mappings are treated as confirmed links, but only for a
+  // repository Sentinel actually read and a resource the provider actually returned.
+  const manualMappings = await listManualMappings();
+  const manualLinks: InfrastructureDiscovery["links"] = [];
+  for (const mapping of manualMappings) {
+    const repositoryKnown = declarations.some((entry) => entry.fullName.toLowerCase() === mapping.repositoryFullName.toLowerCase());
+    const resource = resources.find(
+      (entry) => entry.provider === mapping.provider && entry.type === mapping.resourceType
+        && (entry.id === mapping.resourceId || entry.name === mapping.resourceName),
+    );
+    if (!repositoryKnown || !resource) continue;
+    const alreadyLinked = matched.links.some(
+      (entry) => entry.repositoryFullName.toLowerCase() === mapping.repositoryFullName.toLowerCase() && entry.link.resource.id === resource.id,
+    );
+    if (alreadyLinked) continue;
+    manualLinks.push({
+      repositoryFullName: mapping.repositoryFullName,
+      link: {
+        resource,
+        confidence: "confirmed",
+        method: "manual",
+        evidence: mapping.evidence ?? `Confirmed manually by an operator on ${mapping.createdAt.slice(0, 10)}.`,
+      },
+    });
+  }
+  if (manualLinks.length > 0) {
+    warnings.push(`${manualLinks.length} manual mapping${manualLinks.length === 1 ? " was" : "s were"} applied from the mapping screen.`);
+  }
+  const linkedIds = new Set([...matched.links, ...manualLinks].map((entry) => entry.link.resource.id));
+
   const discovery: InfrastructureDiscovery = {
     connections: [githubConnection, neon.connection, cloudflare.connection],
     resources,
-    links: matched.links,
-    unmatched: matched.unmatched,
+    links: [...matched.links, ...manualLinks],
+    unmatched: matched.unmatched.filter((resource) => !linkedIds.has(resource.id)),
     repositories: declarations.map((entry) => ({
       fullName: entry.fullName,
       metadataFile: entry.metadataFile,

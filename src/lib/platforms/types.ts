@@ -246,6 +246,8 @@ export type ProjectIntelligence = {
     tasksClaimed: number;
     openPullRequests: number;
     planPullRequests: number;
+    /** Merged pull requests among the most recent closed ones GitHub returned. */
+    mergedPullRequests: number;
   };
   attention: {
     waitingOnInput: string[];
