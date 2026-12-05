@@ -2,7 +2,7 @@ import { queryRows } from "@/lib/db/client";
 
 export const dynamic = "force-dynamic";
 
-type MetricsRow = {
+type MetricsRow = Record<string, unknown> & {
   registered_users: string | number;
   active_users: string | number;
   new_registrations: string | number;
