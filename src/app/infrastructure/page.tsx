@@ -53,6 +53,7 @@ export default async function InfrastructurePage({ searchParams }: { searchParam
         <Link href="/" className="pf-back"><ArrowLeft size={15} /> Command center</Link>
         <div className="pf-topbar-actions">
           <Link href="/platforms" className="pf-ghost"><Boxes size={14} /> MyPlatforms</Link>
+          <Link href="/infrastructure/mapping" className="pf-ghost"><Database size={14} /> Mapping</Link>
           <a href={fresh ? "/infrastructure" : "/infrastructure?fresh=1"} className="pf-ghost"><RefreshCw size={14} /> {fresh ? "Cached check" : "Check connections"}</a>
           <a href="/api/infrastructure" className="pf-ghost"><ShieldCheck size={14} /> JSON</a>
         </div>

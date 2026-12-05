@@ -24,7 +24,7 @@ export type GitHubWorkflowRun = {
 };
 export type GitHubPull = {
   id: number; number: number; title: string; state: string; html_url: string;
-  created_at: string; updated_at: string; draft?: boolean;
+  created_at: string; updated_at: string; draft?: boolean; merged_at?: string | null;
   user: { login: string } | null;
   head: { ref: string; sha?: string };
   base: { ref: string };

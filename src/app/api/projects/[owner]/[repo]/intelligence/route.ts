@@ -4,6 +4,7 @@ import { saveProjectIntelligence } from "@/lib/platforms/store";
 import { getRepositories } from "@/lib/github";
 import { readSession } from "@/lib/session";
 import { discoverInfrastructure } from "@/lib/integrations/discover";
+import { collectApplication } from "@/lib/application/collect";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +25,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!match) return NextResponse.json({ error: "Repository is not visible to this GitHub account." }, { status: 404 });
     const project = await collectProject(session, match, { deep: true, fresh, discovery: outcome.discovery });
     const persistence = await saveProjectIntelligence(session, project, match.id);
+
+    let application = null;
+    let applicationError: string | null = null;
+    try {
+      application = await collectApplication({ session, repo: match, project, discovery: outcome.discovery });
+    } catch (error) {
+      applicationError = error instanceof Error ? error.message : "Application intelligence could not be collected.";
+    }
+
     return NextResponse.json(
       {
         project,
+        application,
+        applicationError,
         persistence: persistence.ok ? { ok: true } : { ok: false, reason: persistence.reason, message: persistence.message },
         infrastructure: { persistence: outcome.persistence, warnings: outcome.discovery.warnings },
       },
