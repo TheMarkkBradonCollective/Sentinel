@@ -1,0 +1,17 @@
+{
+  "neon": {
+    "projects": ["Sentinel"]
+  },
+  "cloudflare": {
+    "workers": ["sentinel"]
+  },
+  "application": {
+    "website": "https://sentinel.themarkkbrandoncollective.workers.dev",
+    "environment": "production",
+    "neonProject": "Sentinel",
+    "users": {
+      "endpoint": "https://sentinel.themarkkbrandoncollective.workers.dev/api/sentinel/metrics",
+      "tokenEnv": "SENTINEL_METRICS_TOKEN"
+    }
+  }
+}
